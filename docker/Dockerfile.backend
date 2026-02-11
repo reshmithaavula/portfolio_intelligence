@@ -1,0 +1,24 @@
+FROM python:3.9-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements and install
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application
+COPY backend/ .
+
+# Create non-root user
+RUN useradd -m -u 1000 portfolio && chown -R portfolio:portfolio /app
+USER portfolio
+
+EXPOSE 5000
+
+CMD ["python", "run.py"]
